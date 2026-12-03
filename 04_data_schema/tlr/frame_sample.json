@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "other_intersection_lights_visible": false,
+    "scene_type": "normal",
+    "weather_condition": "sunny",
+    "time_of_day": "day"
+  },
+  "_note": "样例裁切：仅保留第 1 帧，每路最多 5 个标注；原始文件见 NAS 04_标注数据样例/tlr_data/json/",
+  "frames": [
+    {
+      "frame_id": 0,
+      "movement_permissions": {
+        "straight": true,
+        "right_turn": false,
+        "left_turn": false,
+        "u_turn": false
+      },
+      "images": [
+        {
+          "camera_type": "wide_angle",
+          "image_path": "daily/2025_04_15/19/1744685442891/cam-0-1744685442891.jpg",
+          "timestamp": "1744685442891",
+          "annotations": []
+        },
+        {
+          "camera_type": "telephoto",
+          "image_path": "daily/2025_04_15/19/1744685442891/cam-1-1744685442891.jpg",
+          "timestamp": "1744685442891",
+          "annotations": [
+            {
+              "shape_type": "right",
+              "light_color": "red",
+              "number": null,
+              "orientation": "front",
+              "related": true,
+              "bounding_box": {
+                "x_min": 1494.0848,
+                "y_min": 539.9788,
+                "x_max": 1503.173,
+                "y_max": 547.9978
+              }
+            },
+            {
+              "shape_type": "left",
+              "light_color": "red",
+              "number": null,
+              "orientation": "front",
+              "related": true,
+              "bounding_box": {
+                "x_min": 1201.7149,
+                "y_min": 560.636,
+                "x_max": 1213.5534,
+                "y_max": 571.1829
+              }
+            },
+            {
+              "shape_type": "left",
+              "light_color": "red",
+              "number": null,
+              "orientation": "front",
+              "related": true,
+              "bounding_box": {
+                "x_min": 1371.2868,
+                "y_min": 535.4855,
+                "x_max": 1378.8634,
+                "y_max": 543.2988
+              }
+            },
+            {
+              "shape_type": "number",
+              "light_color": "green",
+              "number": null,
+              "orientation": "front",
+              "related": true,
+              "bounding_box": {
+                "x_min": 1444.9017,
+                "y_min": 546.5276,
+                "x_max": 1452.5197,
+                "y_max": 558.1552
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

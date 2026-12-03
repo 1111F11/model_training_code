@@ -1,0 +1,26 @@
+{
+  "class_range": {
+    "trafficsign_stop": 150,
+    "trafficsign_slowyield":150,
+    "trafficsign_nopass":150,
+    "trafficsign_noentry":150,
+    "trafficsign_noturningleft":150,
+    "trafficsign_noturningright":150,
+    "trafficsign_nogoingstraight":150,
+    "trafficsign_noturningaround":150,
+    "trafficsign_noovertaking":150,
+    "trafficsign_removenoovertaking":150,
+    "trafficsign_noparking":150,
+    "trafficsign_nohonking":150,
+    "trafficsign_maximumspeedlimit":150,
+    "trafficsign_minimumspeedlimit":150, 
+    "trafficsign_speedlimitlifted":150
+  },
+  "dist_fcn": "center_distance",
+  "dist_ths": [0.5, 1.0, 2.0, 4.0],
+  "dist_th_tp": 2.0,
+  "min_recall": 0.1,
+  "min_precision": 0.1,
+  "max_boxes_per_sample": 500,
+  "mean_ap_weight": 5
+}

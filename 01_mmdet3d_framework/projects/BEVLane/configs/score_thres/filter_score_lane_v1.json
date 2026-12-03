@@ -1,0 +1,8 @@
+ {
+  "filter_score_thr": {
+    "ped_crossing": 0.4,
+    "divider": 0.4,
+    "boundary": 0.4
+  }
+ }
+ 

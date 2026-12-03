@@ -1,0 +1,11 @@
+{
+    "filter_score_thr": {
+      "normal": 0.4,
+      "road_edge": 0.4,
+      "fishbone": 0.4,
+      "stop_lane": 0.4,
+      "merge_diversion": 0.4,
+      "split_diversion": 0.4,
+      "null": 0.2
+    }
+}

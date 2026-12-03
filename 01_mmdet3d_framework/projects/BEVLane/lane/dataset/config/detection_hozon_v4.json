@@ -1,0 +1,34 @@
+{
+  "class_range": {
+    "smallvehicle":100,
+    "bigvehicle":100,
+    "cone":100,
+    "bicyclist":100,
+    "pedestrian":100,
+    "tricyclist":100,
+    "trafficbarrier":100
+  },
+  "dist_fcn": "center_distance",
+  "dist_ths": [0.5, 1.0, 2.0, 4.0],
+  "dist_th_tp": 2.0,
+  "min_recall": {
+    "smallvehicle": 0.1,
+    "bigvehicle": 0.1,
+    "cone": 0.1,
+    "bicyclist": 0.1,
+    "pedestrian": 0.1,
+    "tricyclist": 0.1,
+    "trafficbarrier":0.1
+  },
+  "min_precision": {
+    "smallvehicle": 0.1,
+    "bigvehicle": 0.1,
+    "cone": 0.1,
+    "bicyclist": 0.1,
+    "pedestrian": 0.1,
+    "tricyclist": 0.1,
+    "trafficbarrier":0.1
+  },
+  "max_boxes_per_sample": 500,
+  "mean_ap_weight": 5
+}

@@ -1,0 +1,12 @@
+ {
+  "filter_score_thr": {
+    "smallvehicle": 0.3,
+    "bigvehicle": 0.3,
+    "cone": 0.4,
+    "bicyclist": 0.4,
+    "pedestrian": 0.3,
+    "tricyclist": 0.3,
+    "trafficbarrier":0.5
+  }
+ }
+ 

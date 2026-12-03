@@ -1,0 +1,236 @@
+{
+    "BEV_obstacles": {
+        "cantMark": true,
+        "url": "",
+        "extra": {
+            "label": {
+                "3D": [
+                    {
+                        "color": "",
+                        "dirConfirm": true,
+                        "globalID": "1176",
+                        "trackID": "",
+                        "occlusion": false,
+                        "truncated": false,
+                        "roi": true,
+                        "pointNum": 0,
+                        "position": {
+                            "x": "68.9680404663086",
+                            "y": "-0.8319367170333862",
+                            "z": "1.8109411001205444"
+                        },
+                        "rotation": {
+                            "roll": "",
+                            "pitch": "",
+                            "yaw": "-1.5744501066536198"
+                        },
+                        "lidarType": "lidar_f1",
+                        "size": {
+                            "length": "6.714676380157471",
+                            "width": "2.6066009998321533",
+                            "height": "3.3948795795440674"
+                        },
+                        "type": "middletruck",
+                        "typeName": ""
+                    },
+                    {
+                        "color": "",
+                        "dirConfirm": true,
+                        "globalID": "1183",
+                        "trackID": "",
+                        "occlusion": false,
+                        "truncated": false,
+                        "roi": true,
+                        "pointNum": 0,
+                        "position": {
+                            "x": "0.06058502197265625",
+                            "y": "-5.416515350341797",
+                            "z": "0.527097225189209"
+                        },
+                        "rotation": {
+                            "roll": "",
+                            "pitch": "",
+                            "yaw": "-1.5707948592318584"
+                        },
+                        "lidarType": "lidar_f1",
+                        "size": {
+                            "length": "0.21787403523921967",
+                            "width": "0.21568171679973602",
+                            "height": "0.8076131939888"
+                        },
+                        "type": "cone",
+                        "typeName": ""
+                    },
+                    {
+                        "color": "",
+                        "dirConfirm": true,
+                        "globalID": "1179",
+                        "trackID": "",
+                        "occlusion": false,
+                        "truncated": false,
+                        "roi": true,
+                        "pointNum": 0,
+                        "position": {
+                            "x": "14.807145118713379",
+                            "y": "10.182580947875977",
+                            "z": "0.6580781936645508"
+                        },
+                        "rotation": {
+                            "roll": "",
+                            "pitch": "",
+                            "yaw": "0.0003173788401742428"
+                        },
+                        "lidarType": "lidar_f1",
+                        "size": {
+                            "length": "0.4477819800376892",
+                            "width": "0.48426052927970886",
+                            "height": "1.5867202281951904"
+                        },
+                        "type": "pedestrian",
+                        "typeName": ""
+                    },
+                    {
+                        "color": "",
+                        "dirConfirm": true,
+                        "globalID": "1178",
+                        "trackID": "",
+                        "occlusion": false,
+                        "truncated": false,
+                        "roi": true,
+                        "pointNum": 0,
+                        "position": {
+                            "x": "13.349379539489746",
+                            "y": "9.068208694458008",
+                            "z": "0.6547374725341797"
+                        },
+                        "rotation": {
+                            "roll": "",
+                            "pitch": "",
+                            "yaw": "0.00014142592879728966"
+                        },
+                        "lidarType": "lidar_f1",
+                        "size": {
+                            "length": "0.4560244381427765",
+                            "width": "0.48787403106689453",
+                            "height": "1.5734708309173584"
+                        },
+                        "type": "pedestrian",
+                        "typeName": ""
+                    },
+                    {
+                        "color": "",
+                        "dirConfirm": true,
+                        "globalID": "1180",
+                        "trackID": "",
+                        "occlusion": false,
+                        "truncated": false,
+                        "roi": true,
+                        "pointNum": 0,
+                        "position": {
+                            "x": "16.59190559387207",
+                            "y": "10.444723129272461",
+                            "z": "0.6151869893074036"
+                        },
+                        "rotation": {
+                            "roll": "",
+                            "pitch": "",
+                            "yaw": "0.00024501880141691856"
+                        },
+                        "lidarType": "lidar_f1",
+                        "size": {
+                            "length": "0.46827563643455505",
+                            "width": "0.4967328906059265",
+                            "height": "1.5838603973388672"
+                        },
+                        "type": "pedestrian",
+                        "typeName": ""
+                    },
+                    {
+                        "color": "",
+                        "dirConfirm": true,
+                        "globalID": "1181",
+                        "trackID": "",
+                        "occlusion": false,
+                        "truncated": false,
+                        "roi": true,
+                        "pointNum": 0,
+                        "position": {
+                            "x": "-12.25257396697998",
+                            "y": "7.074337959289551",
+                            "z": "0.3939715623855591"
+                        },
+                        "rotation": {
+                            "roll": "",
+                            "pitch": "",
+                            "yaw": "1.6086165150019784"
+                        },
+                        "lidarType": "lidar_f1",
+                        "size": {
+                            "length": "1.9827101230621338",
+                            "width": "0.8311571478843689",
+                            "height": "1.3691940307617188"
+                        },
+                        "type": "tricyclist",
+                        "typeName": ""
+                    },
+                    {
+                        "color": "",
+                        "dirConfirm": true,
+                        "globalID": "1177",
+                        "trackID": "",
+                        "occlusion": false,
+                        "truncated": false,
+                        "roi": true,
+                        "pointNum": 0,
+                        "position": {
+                            "x": "16.019800186157227",
+                            "y": "10.56486701965332",
+                            "z": "0.7041233777999878"
+                        },
+                        "rotation": {
+                            "roll": "",
+                            "pitch": "",
+                            "yaw": "-0.0002060691502432377"
+                        },
+                        "lidarType": "lidar_f1",
+                        "size": {
+                            "length": "0.4589449167251587",
+                            "width": "0.48357388377189636",
+                            "height": "1.610825777053833"
+                        },
+                        "type": "pedestrian",
+                        "typeName": ""
+                    },
+                    {
+                        "color": "",
+                        "dirConfirm": true,
+                        "globalID": "1182",
+                        "trackID": "",
+                        "occlusion": false,
+                        "truncated": false,
+                        "roi": true,
+                        "pointNum": 0,
+                        "position": {
+                            "x": "14.279868125915527",
+                            "y": "8.189301490783691",
+                            "z": "0.7314745783805847"
+                        },
+                        "rotation": {
+                            "roll": "",
+                            "pitch": "",
+                            "yaw": "-1.6191611448910574"
+                        },
+                        "lidarType": "lidar_f1",
+                        "size": {
+                            "length": "3.1125950813293457",
+                            "width": "1.1578682661056519",
+                            "height": "1.6599568128585815"
+                        },
+                        "type": "tricyclist",
+                        "typeName": ""
+                    }
+                ]
+            }
+        }
+    }
+}

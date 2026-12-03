@@ -1,0 +1,319 @@
+from tools.data_utils.hozon_data_script.data_converter.hozon_data_obj import HozonDataObj as HozonData
+from tqdm import tqdm
+import glob
+import numpy as np
+import os
+import json
+# from projects.BEVLane.lane.dataset.lane_utils.bezier_lane import BezierLane
+from os.path import join as osp
+
+class HozonDataObjLane(HozonData):
+    """
+    class HozonDataLane: lane dataset same with object dataset
+
+    Parameters
+    ----------
+    path : str
+        Path to the dataset
+    
+    """  
+    # map_lane_type_classes = ['normal', 'road_edge', 'fishbone', 'stop_lane', 'merge_diversion', 'split_diversion', 
+    #                          'wait_line', 'left_waiting_zone', 'straight_waiting_zone', 'cross_guide_line'
+    #                          'ignore']
+    # map_lane_type_classes = ['normal', 'fishbone', 'stop_lane', 'merge_diversion', 'split_diversion', 
+    #                          'wait_line', 'left_waiting_zone', 'straight_waiting_zone', 'cross_guide_line'
+    #                          'ignore']
+    # map_lane_type_classes = ['normal', 'fishbone', 'stop_lane', 'merge_diversion', 'split_diversion', 
+    #                          'wait_line', 'left_waiting_zone', 'straight_waiting_zone', 'cross_guide_line'
+    #                          'ignore']
+    map_lane_type_classes = ['normal', 'fishbone', 'stop_lane', 'merge_diversion', 'split_diversion', 
+                             'wait_line', 'left_waiting_zone', 'straight_waiting_zone', 'cross_guide_line','crosswalk'
+                             'ignore']
+
+
+    def init_category_counter(self):
+        category_counter = super().init_category_counter()
+        # category_counter = dict()
+        # for key in enumerate(self.CategoryMapping.keys()):
+        for key in self.map_lane_type_classes:
+            category_counter[key] = 0
+        return category_counter
+    
+    def __init__(self, root_path, date_folder=None, filter_folder=None, is_test=False, 
+                filter_mode='None', param_type='SensorCalibration', param_name=None, data_folder='data', 
+                intrinsic_scale=None, nviews=7, anno_folder_seq=None,obtain_suffix='resize',
+                pc_range=None, use_bezier=False, bezier_method='bezier_Endpointfixed', 
+                bezier_control_points=5):#(-x,-y,-z,x,y,z)
+        self.no_occlusion_class=['stop_lane']
+        super().__init__(root_path, date_folder, filter_folder, is_test, 
+                        filter_mode, param_type, param_name, data_folder, 
+                        intrinsic_scale, nviews, anno_folder_seq, obtain_suffix,pc_range)
+        self.use_bezier = False
+
+    # def calc_occlusion_attribute(self, occlusion_attribute, lane_id):
+    #     global_id_occlusion = {}
+       
+    #     for view, occlusion in occlusion_attribute.items():
+    #         if view not in self.cam_sort_id:
+    #             continue
+    #         if occlusion == None:
+    #             occlusion = 0
+    #         global_id = lane_id
+    #         if global_id not in global_id_occlusion:
+                
+    #             global_id_occlusion[global_id] = [int(occlusion)]
+    #         else:
+    #             global_id_occlusion[global_id].append(int(occlusion))
+    #     return global_id_occlusion
+
+    def sort_point(self, gt_lane, is_increase=True):
+        x_start = gt_lane[0, 0]
+        x_end = gt_lane[-1, 0]
+        gt_lane_sort = gt_lane
+        if is_increase and x_start > x_end:
+            gt_lane_sort = gt_lane[::-1,...]
+            print('x_start, x_end', x_start, x_end)
+        if not is_increase and x_start < x_end:
+            gt_lane_sort = gt_lane[::-1,...]
+        return gt_lane_sort
+    
+    def is_small(self, gt_lane, range_thresh=50):
+        # filter x range < 50
+        x_start = gt_lane[0][0]
+        x_end = gt_lane[-1][0]
+        distance = np.power(gt_lane[-1][0] - gt_lane[0][0], 2) + np.power(gt_lane[-1][1] - gt_lane[0][1], 2)
+        distance = np.sqrt(distance)
+        if x_end - x_start < range_thresh:
+            print('too small: ', x_start, x_end)
+            return True
+        else:
+            return False
+
+    def combine_lanes(self, lanes, range_attri_thresh=30):
+        new_lanes = []
+        new_start_x = []
+        combine_lane = dict(
+            pointx_xyz=list(),
+            attributes=dict()
+        )
+        lane_xyz=list()
+        # for lane in lanes:
+        #     points = [np.array([point['x'], point['y'], point['z']]) for point in lane['pointx_xyz']]
+        #     new_lanes.append(self.sort_point(np.array(points)))
+        new_start_x = [lane['pointx_xyz'][0,0] for lane in lanes]
+        new_end_x = [lane['pointx_xyz'][-1,0] for lane in lanes]
+        sort_ind = np.argsort(np.array(new_start_x), axis=0)
+        for index in sort_ind:
+            lane_xyz.extend(lanes[index]['pointx_xyz'])
+        combine_lane['pointx_xyz'] = np.array(lane_xyz)
+        if (new_end_x[sort_ind[0]] - new_start_x[sort_ind[0]]) > range_attri_thresh: #and (new_end_x[sort_ind[0]] - new_start_x[sort_ind[0]]) > (new_end_x[sort_ind[1]] - new_start_x[sort_ind[1]]) :
+            attr_index = sort_ind[0]
+        else:
+            attr_index = sort_ind[1]
+        combine_lane['attributes'] = lanes[attr_index]['attributes']
+        return combine_lane
+
+    def combine_sameid(self, gt_lanes):
+        id_lane = dict()
+        for i, gt_lane in enumerate(gt_lanes):
+            lane_id = gt_lane['attributes']['Lane_ID']
+            if 'split' in gt_lane['attributes']['Lane_type']:
+                continue
+            if lane_id not in id_lane:
+                id_lane[lane_id] = [i]
+            else:
+                id_lane[lane_id].append(i)
+        if not id_lane:
+            return
+        remove_list = []
+        gt_lanes_filer= []
+        for id, index_list in id_lane.items():
+            if len(index_list) > 1:
+                same_lanes = [gt_lanes[index] for index in index_list]
+                combine_lane = self.combine_lanes(same_lanes)
+                remove_list.extend(index_list)
+                gt_lanes_filer.append(combine_lane)
+        for index in range(len(gt_lanes)):
+            if index not in remove_list:
+                gt_lanes_filer.append(gt_lanes[index])
+        return gt_lanes_filer
+        
+    def load_anno(self, anno_file, filter_mode):
+        lanes_one_frame, annotations_one_frame = super().load_anno(anno_file, filter_mode)
+        # lanes_one_frame = []
+        # annotations_one_frame = []
+        with open(str(anno_file),'r') as obj:
+            # file_filter = get_file_filter(osp(self.root_path,'filter_folder'))
+            # if anno_file.parent.stem in file_filter and not anno_file.stem+'.jpg' in file_filter[anno_file.parent.stem]:
+            # file_filter = get_file_filter(osp(self.root_path,'filter_folder_ignore'))
+            # if not anno_file.stem in file_filter[anno_file.parent.stem]:
+                # print('filter file: ', anno_file.parent.stem + '/' + anno_file.stem)
+                # return lanes_one_frame, annotations_one_frame
+            anno = json.load(obj)
+            # print('ann:', str(anno_file))
+            if len(anno['BEV_lane_lines']) == 0:
+                return lanes_one_frame, annotations_one_frame
+            gt_lanes = anno['BEV_lane_lines']
+            
+            for gt_lane in gt_lanes:
+                
+                # occlusion_attribute = gt_lane['attributes']
+                # if occlusion_attribute['Lane_type'] in self.no_occlusion_class:
+                #     occlusion_attribute['Lane_occlusion']={
+                #         "front_wide": "0",
+                #         "front_narrow": "0",
+                #         "front_left": "0",
+                #         "front_right": "0",
+                #         "back_left": "0",
+                #         "back_right": "0",
+                #         "back": "0"
+                #     }
+                # if occlusion_attribute['Section_visible'] == 'Invisible':
+                #     continue
+
+                points_list = []
+                if len(gt_lane['pointx_xyz']) < 2:
+                    continue
+                category_name = gt_lane['attributes']['Lane_type']
+                if category_name in self.category_counter:
+                    self.category_counter[category_name]=self.category_counter[category_name]+1 
+                else:
+                    print('========= no support================',category_name, anno_file)
+
+                if category_name == 'split_point' or category_name == 'merge_point':
+                    continue 
+                if  not isinstance(gt_lane['pointx_xyz'], list):
+                    print('---------------------------- Flase lane list: ----------------------')
+                    print(anno_file)
+                    continue
+                for xyz in gt_lane['pointx_xyz']:
+                    x = xyz['x']
+                    y = xyz['y']
+                    z = xyz['z']
+                    if self.pc_range is not None:
+                        if (x < self.pc_range[0]) or (x > self.pc_range[3]):
+                            continue
+                        if (y < self.pc_range[1]) or (y > self.pc_range[4]):
+                            continue
+                    points_list.append(np.array([xyz['x'], xyz['y'], xyz['z']]))
+                
+                if len(points_list) == 0:
+                    continue
+
+                # if len(points_list) < 10:
+                #     gt_lane['attributes']['Lane_type'] == 'ignore'
+                #     print('ignore: ', anno_file.parent.stem + '/' + anno_file.stem)
+                #     f.write(anno_file.parent.stem + '/' + anno_file.stem)
+
+                self.boxes_3d_num += 1
+                gt_lane['pointx_xyz'] = np.array(points_list)
+                gt_lane['pointx_xyz'] = self.sort_point(gt_lane['pointx_xyz'])
+                
+                lanes_one_frame.append(gt_lane)
+                num_lidar_pts = 20
+                annotations_one_frame.append(dict(num_lidar_pts=num_lidar_pts))
+                
+            if 'BEV_lane_marks' in anno:
+                gt_lanes_marks = anno['BEV_lane_marks']
+                for gt_lane_mark in gt_lanes_marks:
+                    points_list = []
+                    gt_mark = gt_lane['attributes']['Mark_type'] 
+                    if gt_mark in map_lane_type_classes:
+                        for xyz in gt_lane['pointx_xyz']:
+                            x = xyz['x']
+                            y = xyz['y']
+                            z = xyz['z']
+                            if self.pc_range is not None:
+                                if (x < self.pc_range[0]) or (x > self.pc_range[3]):
+                                    continue
+                                if (y < self.pc_range[1]) or (y > self.pc_range[4]):
+                                    continue
+                            points_list.append(np.array([xyz['x'], xyz['y'], xyz['z']]))
+
+                        if gt_lane['attributes']['Gt_type'] == 'closed_polyline':
+                            points_list.append(np.array([gt_lane['pointx_xyz'][0]['x'], gt_lane['pointx_xyz'][0]['y'], gt_lane['pointx_xyz'][0]['z']]))
+
+                        if len(points_list) == 0:
+                            continue
+
+                        gt_lane['pointx_xyz'] = np.array(points_list)
+                        gt_lane['pointx_xyz'] = self.sort_point(gt_lane['pointx_xyz'])
+                        gt_lane['attributes']['Lane_type']=gt_mark
+                        gt_lane['attributes']['Lane_shape']='null'
+                        gt_lane['attributes']['Lane_color']='null'
+                        self.boxes_3d_num += 1
+                        lanes_one_frame.append(gt_lane)
+                        num_lidar_pts = 20
+                        annotations_one_frame.append(dict(num_lidar_pts=num_lidar_pts))
+        # print('cur file: ', anno_file.parent.stem + '/' + anno_file.stem)
+
+        if len(lanes_one_frame) == 0:
+            return lanes_one_frame, annotations_one_frame
+        # lanes_one_frame = self.combine_sameid(lanes_one_frame)
+        # for gt_lane in lanes_one_frame:
+        #     if 'small' in filter_mode and self.is_small(gt_lane['pointx_xyz'], range_thresh=40):
+        #         gt_lane['attributes']['Lane_type'] == 'ignore'
+                # print('too samll file: ', anno_file.parent.stem + '/' + anno_file.stem)
+                # txt = 'bev_hozon_lane_5th_for_41_pre_mark.txt'
+                # with open(txt, 'a+') as f:
+                #     # f.write(anno_file.stem)
+                #     f.write(anno_file.stem + '\n')
+                # f_dict[anno_file.parent.stem].write(anno_file.stem)
+                # f_dict[anno_file.parent.stem].write('\n')
+                # return lanes_one_frame, annotations_one_frame
+        return lanes_one_frame, annotations_one_frame
+    
+    def get_gt_lanes(self, index):
+        # return self.gt_lines[index]
+        lanes = self.boxes_list[index]
+        if self.use_bezier:
+            lanes_new = [lane['pointx_xyz'][:,:2] for lane in lanes]
+            lanes_bezier = self.get_params_lanes_bezier(lanes_new)
+            for i in range(len(lanes)):
+                lanes[i]['pointx_bezier'] = lanes_bezier[i]
+        
+        return lanes
+    
+    def get_params_lanes_bezier(self, lanes):
+    #    lanes = self.boxes_list[index]
+       params_lanes = self.bezier_lane.get_bezier_lane(lanes)
+       return params_lanes
+
+    def get_params_data_each(self, index):
+        anno_file = self.anno_folder_seq[index]
+        with open(str(anno_file),'r') as obj:
+            anno = json.load(obj)
+            intrinsics_dict = dict()
+            extrinsics_dict = dict()
+            cam_dist_dict = dict()
+            for camera_name in self.cam_sort_id:
+                                    
+                extrinsic_mat = np.array(anno['extrinsic'][camera_name])
+                lidar2cam_t = extrinsic_mat[:3,3]
+                lidar2cam_r = extrinsic_mat[:3,:3]
+                extrinsics=dict(
+                        translation=lidar2cam_t,
+                        rotation=lidar2cam_r
+                )
+                extrinsics_dict[camera_name] = extrinsics
+                
+                intrinsic_mat = np.array(anno['intrinsic'][camera_name]['cam_K'])
+                if camera_name == 'front_wide':
+                    intrinsic_mat[0,:] *= self.intrinsic_scale[0] # scale_x
+                    intrinsic_mat[1,:] *= self.intrinsic_scale[1] # scale_y
+                    intrinsic_mat[0,2] -= self.intrinsic_scale[2] # crop_x
+                    intrinsic_mat[1,2] -= self.intrinsic_scale[3] # crop_y
+                if camera_name == 'front_narrow':
+                    intrinsic_mat[0,:] *= 0.5 # scale_x
+                    intrinsic_mat[1,:] *= 0.5 # scale_y
+                intrinsics_dict[camera_name] = intrinsic_mat
+                
+                cam_distort = np.array(anno['intrinsic'][camera_name]['cam_dist'])
+                cam_dist_dict[camera_name] = cam_distort
+
+            param_data = dict(
+                intrinsics=intrinsics_dict,
+                extrinsics=extrinsics_dict,
+                cam_distort=cam_dist_dict
+            )
+            return param_data

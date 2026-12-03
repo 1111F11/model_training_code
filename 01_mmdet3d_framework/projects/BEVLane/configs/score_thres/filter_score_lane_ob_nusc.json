@@ -1,0 +1,19 @@
+ {
+  "filter_score_thr": {
+    "ped_crossing": 0.4,
+    "divider": 0.4,
+    "boundary": 0.4,
+    "car":0.2,
+     "truck":0.2,
+     "construction_vehicle":0.2, 
+     "bus":0.2, 
+     "trailer":0.2, 
+     "barrier":0.2,
+    "motorcycle":0.2, 
+    "bicycle":0.2, 
+    "pedestrian":0.2, 
+    "traffic_cone":0.2,
+    "null": 0.2
+  }
+ }
+ 

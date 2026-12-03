@@ -1,0 +1,6 @@
+ {
+  "filter_score_thr": {
+    "centerline": 0.4
+  }
+ }
+ 

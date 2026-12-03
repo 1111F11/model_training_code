@@ -1,0 +1,125 @@
+_base_ = ['./bevfusion_lidar-cam_base_hozon_camera.py']
+custom_imports = dict(imports=['projects.BEVLane.lane'])
+#
+point_cloud_range_whole = [-64.0, -38.4, -3.0, 152.0, 38.4, 5.0]
+post_center_range_whole = [-74.0, -48.4, -13.0, 162.0, 48.4, 15.0]
+voxel_size2 = [0.15, 0.15, 8.0]#[0.2, 0.2, 8]
+dbound2=[1.0, 155.0, 2.0]
+map_classes1 = ['normal', 'fishbone', 'stop_lane', 'merge_diversion', 'split_diversion']
+
+fixed_ptsnum_per_gt_line1 = 20 # now only support fixed_pts > 0
+fixed_ptsnum_per_pred_line1 = 20
+num_map_classes = len(map_classes1)
+
+in_channels=80
+_dim_ = 256
+_pos_dim_ = _dim_//2
+_ffn_dim_ = _dim_*2
+bev_h_lane = 200
+bev_w_lane = 100
+queue_length = 1 # each sequence contains `queue_length` frames.
+
+
+grid_conf = {
+    'xbound': [point_cloud_range_whole[0], point_cloud_range_whole[3], voxel_size2[0]*4],
+    'ybound': [point_cloud_range_whole[1], point_cloud_range_whole[4], voxel_size2[1]*4],
+    'zbound': [point_cloud_range_whole[2], point_cloud_range_whole[5], voxel_size2[2]],
+    'dbound': dbound2,
+}
+
+point_cloud_range_lane=[-20.0, -15.0, -3.0, 40.0, 15.0, 5.0]
+dbound_lane = [1.0, 65.0, 0.5]
+lane_grid_conf = {
+    'xbound': [point_cloud_range_lane[0], point_cloud_range_lane[3], voxel_size2[0]*2],
+    'ybound': [point_cloud_range_lane[1], point_cloud_range_lane[4], voxel_size2[1]*2],
+    'zbound': [point_cloud_range_lane[2], point_cloud_range_lane[5], voxel_size2[2]],
+    'dbound': dbound_lane,
+}
+
+model = dict(
+    type='BEVFusionLane',
+    lane_head=dict(
+        type='MapTRHeadBaseV2Hozon',
+        bev_h=bev_h_lane,
+        bev_w=bev_w_lane,
+        num_query=900,
+        num_vec=50,
+        num_pts_per_vec=fixed_ptsnum_per_pred_line1, # one bbox
+        num_pts_per_gt_vec=fixed_ptsnum_per_gt_line1,
+        dir_interval=1,
+        query_embed_type='instance_pts',
+        transform_method='minmax',
+        gt_shift_pts_pattern='v2',
+        num_classes=num_map_classes,
+        in_channels=in_channels,
+        sync_cls_avg_factor=True,
+        with_box_refine=True,
+        as_two_stage=False,
+        code_size=2,
+        code_weights=[1.0, 1.0, 1.0, 1.0],
+        grid_conf=grid_conf,
+        lane_grid_conf=lane_grid_conf,
+        pc_use_2d=True,
+        transformer=dict(
+            type='MapTRPerceptionTransformerBaseV2',
+            embed_dims=_dim_,
+            decoder=dict(
+                type='MapTRDecoder',
+                num_layers=6,
+                return_intermediate=True,
+                transformerlayers=dict(
+                    type='DetrTransformerDecoderLayer',
+                    attn_cfgs=[
+                        dict(
+                            type='MultiheadAttention',
+                            embed_dims=_dim_,
+                            num_heads=8,
+                            dropout=0.1),
+                         dict(
+                            type='CustomMSDeformableAttention',
+                            embed_dims=_dim_,
+                            num_levels=1),
+                    ],
+
+                    feedforward_channels=_ffn_dim_,
+                    ffn_dropout=0.1,
+                    operation_order=('self_attn', 'norm', 'cross_attn', 'norm',
+                                     'ffn', 'norm')))),
+        bbox_coder=dict(
+            type='MapTRNMSFreeCoder',
+            post_center_range=post_center_range_whole,
+            pc_range=point_cloud_range_whole,
+            max_num=50,
+            voxel_size=voxel_size2,
+            num_classes=num_map_classes),
+        positional_encoding=dict(
+            type='mmdet.LearnedPositionalEncoding',
+            num_feats=_pos_dim_,
+            row_num_embed=bev_h_lane,
+            col_num_embed=bev_w_lane,
+            ),
+        loss_cls=dict(
+            type='mmdet.FocalLoss',
+            use_sigmoid=True,
+            gamma=2.0,
+            alpha=0.25,
+            loss_weight=2.0),
+        loss_bbox=dict(type='mmdet.L1Loss', loss_weight=0.0),
+        loss_iou=dict(type='mmdet.GIoULoss', loss_weight=0.0),
+        loss_pts=dict(type='PtsL1Loss', loss_weight=5.0),
+        # loss_pts=dict(type='mmdet.L1Loss', 
+        #               loss_weight=5.0),
+        loss_dir=dict(type='PtsDirCosLoss', loss_weight=0.005),
+        # model training and testing settings
+        train_cfg=dict(
+            # pts=dict(
+                assigner=dict(
+                    type='MapTRAssigner',
+                    cls_cost=dict(type='mmdet.FocalLossCost', weight=2.0),
+                    reg_cost=dict(type='BevLane_1_BBoxL1Cost', weight=0.0, box_format='xywh'),
+                    # reg_cost=dict(type='BBox3DL1Cost', weight=0.25),
+                    # iou_cost=dict(type='IoUCost', weight=1.0), # Fake cost. This is just to make it compatible with DETR head.
+                    iou_cost=dict(type='BevLane_1_IoUCost', iou_mode='giou', weight=0.0),
+                    pts_cost=dict(type='OrderedPtsL1Cost', 
+                            weight=5),
+                    pc_range=point_cloud_range_whole))))

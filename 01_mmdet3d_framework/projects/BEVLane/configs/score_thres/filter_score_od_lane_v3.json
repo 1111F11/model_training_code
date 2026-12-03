@@ -1,0 +1,29 @@
+{
+    "filter_score_thr": {
+      "smallvehicle": 1.0,
+      "bicycle": 1.0,
+      "bigvehicle": 1.0,
+      "cone": 1.0,
+      "bicyclist": 1.0,
+      "pedestrian": 1.0,
+      "tricyclist": 1.0,
+      "trafficbarrier":1.0,
+      "waterhorse":1.0,
+      "crashbarrels":1.0,
+      "normal": 0.4,
+      "road_edge": 0.4,
+      "fishbone": 0.4,
+      "stop_lane": 0.4,
+      "merge_diversion": 0.4,
+      "split_diversion": 0.4,
+      "wait_line":0.4,
+      "left_waiting_zone": 0.4,
+      "straight_waiting_zone": 0.4,
+      "cross_guide_line":0.4,
+      "crosswalk":0.4,
+      "ignore":0.4,
+      "arrow": 0.4,
+      "slow_down":0.4,
+      "no_parking_zone":0.4
+    }
+}

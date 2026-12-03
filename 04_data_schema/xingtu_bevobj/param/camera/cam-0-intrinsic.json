@@ -1,0 +1,28 @@
+{
+	"center_camera-intrinsic":	{
+		"sensor_name":	"center_camera",
+		"target_sensor_name":	"center_camera",
+		"device_type":	"camera",
+		"param_type":	"intrinsic",
+		"param":	{
+			"hfov":	120,
+			"img_dist_w":	3840,
+			"img_dist_h":	2160,
+			"calibration_type":	1,
+			"cam_K":	{
+				"rows":	3,
+				"cols":	3,
+				"type":	6,
+				"continuous":	true,
+				"data":	[[1924.021362, 0, 1934.50354], [0, 1923.316162, 1107.286499], [0, 0, 1]]
+			},
+			"cam_dist":	{
+				"rows":	1,
+				"cols":	8,
+				"type":	6,
+				"continuous":	true,
+				"data":	[[-0.345318, 0.148853, -0.000239, -0.00042, -0.033787, 0, 0, 0]]
+			}
+		}
+	}
+}

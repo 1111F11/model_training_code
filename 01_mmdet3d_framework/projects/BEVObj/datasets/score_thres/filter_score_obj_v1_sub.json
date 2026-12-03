@@ -1,0 +1,22 @@
+ {
+  "filter_score_thr": {
+    "smallvehicle": 0.4,
+    "bigtruck": 0.3,
+    "middletruck": 0.3,
+    "minitruck": 0.3,
+    "bigbus": 0.3,
+    "middlebus": 0.3,
+    "minibus": 0.3,
+    "bicycle": 0.4,
+    "emotorbicycle": 0.4,
+    "cyclist": 0.4,
+    "emotorbicyclist": 0.4,
+    "pedestrian": 0.4,
+    "tricyclist": 0.4,
+    "cone": 0.4, 
+    "waterhorse": 0.4,
+    "crashbarrels": 0.4
+  }
+ }
+ 
+

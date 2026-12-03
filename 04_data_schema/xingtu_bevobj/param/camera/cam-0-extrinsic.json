@@ -1,0 +1,20 @@
+{
+    "top_center_lidar-to-center_camera-extrinsic": {
+        "sensor_name": "top_center_lidar",
+        "target_sensor_name": "front_wide",
+        "device_type": "relational",
+        "param_type": "extrinsic",
+        "param": {
+            "time_lag": 0,
+            "sensor_calib": {
+                "rows": 4,
+                "cols": 4,
+                "type": 6,
+                "continuous": true,
+                "data": [
+                    [0.00217675,-0.999942,0.0105076,-0.0950109],[-0.127337,-0.0106994,-0.991801,2.20904],[0.991856,0.000819613,-0.127353,-2.11394],[0,0,0,1]
+                ]
+            }
+        }
+    }
+}

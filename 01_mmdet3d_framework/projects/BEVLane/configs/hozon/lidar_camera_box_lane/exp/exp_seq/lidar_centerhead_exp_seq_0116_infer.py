@@ -1,0 +1,106 @@
+'''
+Description: seq 
+version: V1
+Author: lengjing
+Date: 2023-12-11 13:37:52
+LastEditors: lengjing
+LastEditTime: 2024-01-09 10:29:32
+FilePath: /dl_framework_bevfusion/projects/BEVLane/configs/hozon/lidar_camera_box_lane/release_v6/no_oclude/lidar_centerhead_lanehead_release_v6_0101_step2_ped_up.py
+'''
+
+_base_ = [
+    '../../../_base_/head_box_lane/exp/exp_seq_0116/centerhead_v6_1220_circle.py',
+    '../../../_base_/dataset/exp/exp_seq/dataset_loader_hozon_lidar_camera_seq.py',
+    '../../../_base_/optimizer/optimizer_vis.py'
+]
+custom_imports = dict(
+    imports=['projects.BEVFusion.bevfusion',
+             'projects.BEVLane.lane',
+             'projects.BEVObj.bevobj',
+             'projects.BEVSeg.bevseg'], allow_failed_imports=False)
+
+data_root = 'data/seq_obj/trainval_pkl/pkl_obj/trainval_obj_0106/train_obs0116'
+train_pkl = 'train_smallvehicle_1157_bigvehicle_556_bicyclist_386_cone_133_pedestrian_61.pkl'
+val_pkl = 'train_bigvehicle_106_smallvehicle_28_cone_18.pkl'
+
+# data_root = 'data/seq_obj/pkl/pkl_obj/pkl_obj_0106/data_20230803_data_4d_occlude_7v_resize_HozonDataObjSeq'
+# train_pkl = 'train_smallvehicle_958_bigvehicle_450_bicyclist_289_cone_115_pedestrian_61.pkl'
+# val_pkl = 'train_smallvehicle_958_bigvehicle_450_bicyclist_289_cone_115_pedestrian_61.pkl'
+
+model = dict(
+    test_cfg=dict(pts=dict(
+        # min_radius=[4, 12, 10, 1, 0.85, 0.175],
+        min_radius=[2, 12, 5, 0.2, 0.85, 2.0,2.0]
+)))
+
+train_dataloader = dict(
+    batch_size=2,
+    dataset=dict(
+        data_root=data_root,
+        ann_file=train_pkl,
+        queue_length=7,
+    )
+)
+
+val_dataloader = dict(
+    batch_size=1,
+    dataset=dict(
+        data_root=data_root,
+        ann_file=val_pkl,
+        queue_length=7,
+    )
+)
+test_dataloader = dict(
+    batch_size=1,
+    dataset=dict(
+        data_root=data_root,
+        ann_file=val_pkl
+    )
+)
+optim_wrapper = dict(
+    # TODO Add Amp
+    optimizer=dict(type='AdamW', lr=2e-4, weight_decay=0.01)) # 6e-4 -> 2e-4 -> 1e-4)
+    
+total_epochs = 30
+# learning policy
+param_scheduler = [
+    dict(
+        type='LinearLR',
+        start_factor=1.0 / 3,
+        begin=0,
+        end=2000,
+        by_epoch=False),
+    dict(
+        type='CosineAnnealingLR',
+        # TODO Figure out what T_max
+        T_max=total_epochs,
+        by_epoch=True,
+    )
+]
+
+val_evaluator = dict(
+    type='HozonVisMetric', #HozonVisMetric,HozonMetric
+    data_root=data_root,
+    ann_file=data_root + '/' + val_pkl,
+    backend_args=None)
+
+# val_evaluator = dict(
+#     type='HozonLaneObjMetric', #HozonVisMetric,HozonMetric
+#     data_root=data_root,
+#     ann_file=data_root + '/' + val_pkl,
+#     backend_args=None)
+
+test_evaluator = val_evaluator
+
+find_unused_parameters = False
+train_cfg = dict(by_epoch=True, max_epochs=total_epochs, val_interval=total_epochs)
+default_hooks = dict(
+    checkpoint=dict(type='CheckpointHook', interval=1))
+# load_from='work_dirs/bevfusion_lidar_boxv3_lane_hozon_bevfusion_v2_crop_inter_lidar_obj_lane_4d_1011_crosswalk/epoch_1.pth'
+# load_from='work_dirs/lidar_centerhead_lanehead_release_v6_0101_step2_ped_up/epoch_30.pth'
+# load_from='work_dirs/lidar_centerhead_exp_seq_0116/epoch_5.pth'
+resume=False
+model = dict(
+    type='BEVFusionLane2DConvInferSeq',
+    view_transform=dict(
+        type='LSSTransform_CNW_Depth'))

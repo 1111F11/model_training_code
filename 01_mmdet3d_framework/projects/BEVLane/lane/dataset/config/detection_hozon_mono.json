@@ -1,0 +1,32 @@
+{
+  "class_range": {
+    "car": 50,
+    "truck": 50,
+    "bus": 50,
+    "motorcycle": 40,
+    "bicycle": 40,
+    "head": 50,
+    "construction": 50,
+    "ambulance":50,
+    "fireTruck":50,
+    "smallAlienVehicle":50,
+    "tricycle":50,
+    "bicycleRack":50,
+    "pedestrian":50,
+    "pedestrianRack":50,
+    "cyclist":50,
+    "ridingMotorcycle":50,
+    "ridingTricycle":50,
+    "cone":50,
+    "trafficBarrier":50,
+    "roadBarrier":50,
+    "other":50
+  },
+  "dist_fcn": "center_distance",
+  "dist_ths": [0.5, 1.0, 2.0, 4.0],
+  "dist_th_tp": 2.0,
+  "min_recall": 0.1,
+  "min_precision": 0.1,
+  "max_boxes_per_sample": 500,
+  "mean_ap_weight": 5
+}
